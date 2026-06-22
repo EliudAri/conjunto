@@ -15,9 +15,21 @@
                     <x-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    @can('properties.index')
+                    <x-nav-link href="{{ route('properties.index') }}" :active="request()->routeIs('properties.*')">
+                        {{ __('Propiedades') }}
+                    </x-nav-link>
+                    @endcan
+                    @can('propietarios.index')
+                    <x-nav-link href="{{ route('propietarios.index') }}" :active="request()->routeIs('propietarios.*')">
+                        {{ __('Propietarios') }}
+                    </x-nav-link>
+                    @endcan
+                    @can('roles.index')
                     <x-nav-link href="{{ route('roles.index') }}" :active="request()->routeIs('roles.*')">
                         {{ __('Roles') }}
                     </x-nav-link>
+                    @endcan
                 </div>
             </div>
 
@@ -145,9 +157,21 @@
             <x-responsive-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            @can('properties.index')
+            <x-responsive-nav-link href="{{ route('properties.index') }}" :active="request()->routeIs('properties.*')">
+                {{ __('Propiedades') }}
+            </x-responsive-nav-link>
+            @endcan
+            @can('propietarios.index')
+            <x-responsive-nav-link href="{{ route('propietarios.index') }}" :active="request()->routeIs('propietarios.*')">
+                {{ __('Propietarios') }}
+            </x-responsive-nav-link>
+            @endcan
+            @can('roles.index')
             <x-responsive-nav-link href="{{ route('roles.index') }}" :active="request()->routeIs('roles.*')">
                 {{ __('Roles') }}
             </x-responsive-nav-link>
+            @endcan
         </div>
 
         <!-- Responsive Settings Options -->

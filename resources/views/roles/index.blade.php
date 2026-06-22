@@ -3,6 +3,21 @@
 @section('content')
 <div class="min-h-screen bg-gray-50 p-4">
     
+    {{-- Flash Messages --}}
+    @if(session('success'))
+        <div class="mb-4 bg-emerald-50 border border-emerald-200 rounded-lg p-3 flex items-center gap-2">
+            <i class="bi bi-check-circle text-emerald-600"></i>
+            <span class="text-sm text-emerald-700">{{ session('success') }}</span>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="mb-4 bg-red-50 border border-red-200 rounded-lg p-3 flex items-center gap-2">
+            <i class="bi bi-exclamation-circle text-red-600"></i>
+            <span class="text-sm text-red-700">{{ session('error') }}</span>
+        </div>
+    @endif
+
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
         <div>

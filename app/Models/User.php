@@ -25,6 +25,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'password_reset_required',
     ];
 
     /**
@@ -59,5 +60,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function propietario()
+    {
+        return $this->hasOne(\App\Models\Propietario::class);
     }
 }
