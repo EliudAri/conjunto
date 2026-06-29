@@ -3,20 +3,12 @@
 @section('content')
 <div class="min-h-screen bg-gray-50 p-4">
     
-    {{-- Header --}}
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-        <div>
-            <h1 class="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <i class="bi bi-people text-indigo-600"></i>
-                Detalles del Propietario
-            </h1>
-            <p class="text-sm text-gray-500 mt-0.5">Información detallada del propietario</p>
-        </div>
-        <a href="{{ route('propietarios.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
-            <i class="bi bi-arrow-left"></i>
-            Volver
-        </a>
-    </div>
+    <x-page-header
+        title="Detalles del Propietario"
+        subtitle="Información detallada del propietario"
+        icon="bi-people"
+        :backRoute="route('propietarios.index')"
+    />
 
     {{-- Details Card --}}
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm mb-4">
