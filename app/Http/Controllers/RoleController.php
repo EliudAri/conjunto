@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 
@@ -49,8 +50,16 @@ class RoleController extends Controller
             session()->put('form_token_' . $formToken, time());
         }
 
-        $role = Role::create(['name' => $request->name, 'guard_name' => 'web']);
-        $role->syncPermissions($request->permissions);
+        DB::beginTransaction();
+        try {
+            $role = Role::create(['name' => $request->name, 'guard_name' => 'web']);
+            $role->syncPermissions($request->permissions);
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Role creation failed', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Error al crear el rol: ' . $e->getMessage())->withInput();
+        }
 
         return redirect()->route('roles.index')->with('success', 'Rol creado exitosamente.');
     }
@@ -85,8 +94,16 @@ class RoleController extends Controller
             'permissions.*' => 'exists:permissions,name',
         ]);
 
-        $role->update(['name' => $request->name]);
-        $role->syncPermissions($request->permissions);
+        DB::beginTransaction();
+        try {
+            $role->update(['name' => $request->name]);
+            $role->syncPermissions($request->permissions);
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Role update failed', ['id' => $role->id, 'error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Error al actualizar el rol: ' . $e->getMessage())->withInput();
+        }
 
         return redirect()->route('roles.index')->with('success', 'Rol actualizado exitosamente.');
     }
@@ -99,37 +116,42 @@ class RoleController extends Controller
             return redirect()->route('roles.index')->with('info', 'Este formulario ya fue enviado exitosamente. No se realizó ninguna acción adicional.');
         }
 
+        $userCount = DB::table('model_has_roles')
+            ->where('role_id', $id)
+            ->where('model_type', 'App\Models\User')
+            ->count();
+
+        if ($userCount > 0) {
+            return redirect()->route('roles.index')->with('error', 'No se puede eliminar el rol porque está asignado a uno o más usuarios.');
+        }
+
+        // Marcar token como usado
+        if ($formToken) {
+            session()->put('form_token_' . $formToken, time());
+        }
+
+        DB::beginTransaction();
         try {
-            // Check if the role is assigned to any user using the pivot table
-            $userCount = DB::table('model_has_roles')
-                ->where('role_id', $id)
-                ->where('model_type', 'App\Models\User')
-                ->count();
-
-            if ($userCount > 0) {
-                return redirect()->route('roles.index')->with('error', 'No se puede eliminar el rol porque está asignado a uno o más usuarios.');
-            }
-
-            // Marcar token como usado
-            if ($formToken) {
-                session()->put('form_token_' . $formToken, time());
-            }
-
-            // Remove all permissions from the role using the pivot table
             DB::table('role_has_permissions')
                 ->where('role_id', $id)
                 ->delete();
 
-            // Delete the role using DB to avoid relationship issues
-            DB::table('roles')
+            $deleted = DB::table('roles')
                 ->where('id', $id)
                 ->delete();
 
-            // Clear the permission cache
+            if ($deleted === 0) {
+                DB::rollBack();
+                return redirect()->route('roles.index')->with('error', 'El rol no fue encontrado.');
+            }
+
             app()->make(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
 
+            DB::commit();
             return redirect()->route('roles.index')->with('success', 'Rol eliminado exitosamente.');
         } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Role deletion failed', ['id' => $id, 'error' => $e->getMessage()]);
             return redirect()->route('roles.index')->with('error', 'Error al eliminar el rol. Por favor, intenta nuevamente.');
         }
     }

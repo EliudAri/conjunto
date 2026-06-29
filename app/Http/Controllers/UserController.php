@@ -7,6 +7,7 @@ use App\Models\Property;
 use App\Models\Propietario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
@@ -48,25 +49,43 @@ class UserController extends Controller
         // Generar contraseña aleatoria
         $password = \Illuminate\Support\Str::random(12);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => bcrypt($password),
-            'password_reset_required' => true,
-        ]);
+        DB::beginTransaction();
+        try {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => bcrypt($password),
+                'password_reset_required' => true,
+            ]);
 
-        if ($request->roles) {
-            $user->syncRoles($request->roles);
+            if ($request->roles) {
+                $user->syncRoles($request->roles);
+            }
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User creation failed', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Error al crear el usuario: ' . $e->getMessage())->withInput();
         }
 
         // Enviar contraseña por correo
+        $emailSent = true;
         try {
             \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\SendPasswordEmail($password, $user->name));
         } catch (\Exception $e) {
+            $emailSent = false;
             \Log::error('Error al enviar correo de contraseña', ['error' => $e->getMessage()]);
         }
 
-        return redirect()->route('usuarios.index')->with('success', 'Usuario creado exitosamente. Se ha enviado un correo con la contraseña al usuario.');
+        $message = 'Usuario creado exitosamente.';
+        if ($emailSent) {
+            $message .= ' Se ha enviado un correo con la contraseña al usuario.';
+        } else {
+            $message .= ' Advertencia: no se pudo enviar el correo con la contraseña.';
+        }
+
+        return redirect()->route('usuarios.index')->with('success', $message);
     }
 
     public function show(User $user)
@@ -91,23 +110,32 @@ class UserController extends Controller
             'roles.*' => 'exists:roles,name',
         ]);
 
-        $user->update([
-            'name' => $request->name,
-            'email' => $request->email,
-        ]);
+        DB::beginTransaction();
+        try {
+            $user->update([
+                'name' => $request->name,
+                'email' => $request->email,
+            ]);
 
-        $oldRoles = $user->roles->pluck('name')->toArray();
-        $newRoles = $request->roles ?? [];
-        
-        $user->syncRoles($newRoles);
+            $oldRoles = $user->roles->pluck('name')->toArray();
+            $newRoles = $request->roles ?? [];
 
-        // Si se asignó el rol de propietario y no tenía antes
-        if (in_array('propietario', $newRoles) && !in_array('propietario', $oldRoles)) {
-            // Verificar si ya tiene registro en propietarios
-            if (!$user->propietario) {
-                return redirect()->route('usuarios.assign-property', $user->id)
-                    ->with('info', 'Para completar la asignación del rol de propietario, debes asignar una propiedad al usuario.');
+            $user->syncRoles($newRoles);
+
+            DB::commit();
+
+            // Si se asignó el rol de propietario y no tenía antes
+            if (in_array('propietario', $newRoles) && !in_array('propietario', $oldRoles)) {
+                // Verificar si ya tiene registro en propietarios
+                if (!$user->propietario) {
+                    return redirect()->route('usuarios.assign-property', $user->id)
+                        ->with('info', 'Para completar la asignación del rol de propietario, debes asignar una propiedad al usuario.');
+                }
             }
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User update failed', ['id' => $user->id, 'error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Error al actualizar el usuario: ' . $e->getMessage())->withInput();
         }
 
         return redirect()->route('usuarios.index')->with('success', 'Usuario actualizado exitosamente.');
@@ -140,7 +168,13 @@ class UserController extends Controller
             }
         }
 
-        $user->delete();
+        try {
+            $user->delete();
+        } catch (\Exception $e) {
+            Log::error('User deletion failed', ['id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->route('usuarios.index')->with('error', 'Error al eliminar el usuario: ' . $e->getMessage());
+        }
+
         return redirect()->route('usuarios.index')->with('success', 'Usuario eliminado exitosamente.');
     }
 
@@ -231,9 +265,10 @@ class UserController extends Controller
             return redirect()->route('usuarios.index')->with('success', 'Propiedad asignada exitosamente al usuario.');
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Property assignment failed', ['user_id' => $user->id, 'error' => $e->getMessage()]);
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Ocurrió un error al asignar la propiedad.');
+                ->with('error', 'Ocurrió un error al asignar la propiedad: ' . $e->getMessage());
         }
     }
 }

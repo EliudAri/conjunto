@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Property;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PropertyController extends Controller
 {
@@ -65,7 +66,8 @@ class PropertyController extends Controller
         try {
             Property::create($request->all());
         } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->getCode() == 23000) { // Duplicate entry error
+            Log::error('Property creation failed', ['error' => $e->getMessage()]);
+            if ($e->getCode() == 23000) {
                 return redirect()->back()
                     ->withInput()
                     ->with('error', 'Esta propiedad ya está registrada en el sistema.');
@@ -73,6 +75,11 @@ class PropertyController extends Controller
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Ocurrió un error al crear la propiedad.');
+        } catch (\Exception $e) {
+            Log::error('Property creation failed', ['error' => $e->getMessage()]);
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Error al crear la propiedad: ' . $e->getMessage());
         }
 
         return redirect()->route('propiedades.index')->with('success', 'Propiedad creada exitosamente.');
@@ -127,7 +134,8 @@ class PropertyController extends Controller
         try {
             $property->update($request->all());
         } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->getCode() == 23000) { // Duplicate entry error
+            Log::error('Property update failed', ['id' => $property->id, 'error' => $e->getMessage()]);
+            if ($e->getCode() == 23000) {
                 return redirect()->back()
                     ->withInput()
                     ->with('error', 'Esta propiedad ya está registrada en el sistema.');
@@ -135,6 +143,11 @@ class PropertyController extends Controller
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Ocurrió un error al actualizar la propiedad.');
+        } catch (\Exception $e) {
+            Log::error('Property update failed', ['id' => $property->id, 'error' => $e->getMessage()]);
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Error al actualizar la propiedad: ' . $e->getMessage());
         }
 
         return redirect()->route('propiedades.index')->with('success', 'Propiedad actualizada exitosamente.');
@@ -159,15 +172,21 @@ class PropertyController extends Controller
             return redirect()->route('propiedades.index')->with('info', 'Esta propiedad ya fue eliminada anteriormente.');
         }
 
-        // Quitar rol de propietario a los usuarios asociados
-        foreach ($property->propietarios as $propietario) {
-            $user = $propietario->user;
-            if ($user && $user->hasRole('propietario')) {
-                $user->removeRole('propietario');
+        try {
+            // Quitar rol de propietario a los usuarios asociados
+            foreach ($property->propietarios as $propietario) {
+                $user = $propietario->user;
+                if ($user && $user->hasRole('propietario')) {
+                    $user->removeRole('propietario');
+                }
             }
+
+            $property->delete();
+        } catch (\Exception $e) {
+            Log::error('Property deletion failed', ['id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->route('propiedades.index')->with('error', 'Error al eliminar la propiedad: ' . $e->getMessage());
         }
-        
-        $property->delete();
+
         return redirect()->route('propiedades.index')->with('success', 'Propiedad eliminada exitosamente.');
     }
 }
