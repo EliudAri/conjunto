@@ -111,7 +111,8 @@ class PropietarioController extends Controller
             return redirect()->route('propietarios.index')->with('success', 'Propietario creado exitosamente. Se ha enviado un correo con la contraseña al usuario.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Error al crear el propietario: ' . $e->getMessage())->withInput();
+            \Log::error('Propietario creation failed', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Error al crear el propietario. Por favor, inténtelo de nuevo.')->withInput();
         }
     }
 
@@ -142,7 +143,7 @@ class PropietarioController extends Controller
             'property_id.unique' => 'Esta propiedad ya tiene un propietario asignado. Cada propiedad solo puede tener un propietario.',
         ]);
 
-        $propietario->update($request->all());
+        $propietario->update($request->only(['nombres', 'apellidos', 'telefono', 'correo', 'property_id']));
 
         return redirect()->route('propietarios.index')->with('success', 'Propietario actualizado exitosamente.');
     }

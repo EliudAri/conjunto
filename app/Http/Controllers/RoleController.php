@@ -130,6 +130,7 @@ class RoleController extends Controller
 
             return redirect()->route('roles.index')->with('success', 'Rol eliminado exitosamente.');
         } catch (\Exception $e) {
+            \Log::error('Role deletion failed', ['role_id' => $id, 'error' => $e->getMessage()]);
             return redirect()->route('roles.index')->with('error', 'Error al eliminar el rol. Por favor, intenta nuevamente.');
         }
     }

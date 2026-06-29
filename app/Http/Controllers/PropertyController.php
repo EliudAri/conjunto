@@ -44,7 +44,7 @@ class PropertyController extends Controller
                 ->where('torre', $request->torre)
                 ->where('apartamento', $request->apartamento)
                 ->first();
-            
+
             if ($existing) {
                 return redirect()->back()
                     ->withInput()
@@ -54,7 +54,7 @@ class PropertyController extends Controller
             $existing = Property::where('tipo', 'casa')
                 ->where('casa_numero', $request->casa_numero)
                 ->first();
-            
+
             if ($existing) {
                 return redirect()->back()
                     ->withInput()
@@ -63,7 +63,7 @@ class PropertyController extends Controller
         }
 
         try {
-            Property::create($request->all());
+            Property::create($request->only(['tipo', 'torre', 'apartamento', 'casa_numero']));
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() == 23000) { // Duplicate entry error
                 return redirect()->back()
@@ -105,7 +105,7 @@ class PropertyController extends Controller
                 ->where('apartamento', $request->apartamento)
                 ->where('id', '!=', $property->id)
                 ->first();
-            
+
             if ($existing) {
                 return redirect()->back()
                     ->withInput()
@@ -116,7 +116,7 @@ class PropertyController extends Controller
                 ->where('casa_numero', $request->casa_numero)
                 ->where('id', '!=', $property->id)
                 ->first();
-            
+
             if ($existing) {
                 return redirect()->back()
                     ->withInput()
@@ -125,7 +125,7 @@ class PropertyController extends Controller
         }
 
         try {
-            $property->update($request->all());
+            $property->update($request->only(['tipo', 'torre', 'apartamento', 'casa_numero']));
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() == 23000) { // Duplicate entry error
                 return redirect()->back()
