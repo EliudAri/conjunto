@@ -75,10 +75,12 @@ class PropietarioController extends Controller
             $user->assignRole('propietario');
 
             // Send password email
+            $emailSent = true;
             try {
                 Mail::to($user->email)->send(new SendPasswordEmail($password, $user->name));
             } catch (\Exception $e) {
-                // Continue even if email fails
+                $emailSent = false;
+                \Log::error('Email sending failed', ['error' => $e->getMessage()]);
             }
 
             // Create Property
@@ -108,7 +110,16 @@ class PropietarioController extends Controller
 
             DB::commit();
 
-            return redirect()->route('propietarios.index')->with('success', 'Propietario creado exitosamente. Se ha enviado un correo con la contraseña al usuario.');
+            $message = 'Propietario creado exitosamente.';
+            if ($emailSent) {
+                $message .= ' Se ha enviado un correo con la contraseña al usuario.';
+            } else {
+                $message .= ' Advertencia: no se pudo enviar el correo con la contraseña.';
+            }
+
+            return redirect()->route('propietarios.index')
+                ->with('success', $message)
+                ->with($emailSent ? [] : ['warning' => 'El correo con la contraseña no pudo ser enviado. Verifique la configuración de correo.']);
         } catch (\Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('error', 'Error al crear el propietario: ' . $e->getMessage())->withInput();
@@ -142,7 +153,12 @@ class PropietarioController extends Controller
             'property_id.unique' => 'Esta propiedad ya tiene un propietario asignado. Cada propiedad solo puede tener un propietario.',
         ]);
 
-        $propietario->update($request->all());
+        try {
+            $propietario->update($request->all());
+        } catch (\Exception $e) {
+            \Log::error('Propietario update failed', ['id' => $propietario->id, 'error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Error al actualizar el propietario: ' . $e->getMessage())->withInput();
+        }
 
         return redirect()->route('propietarios.index')->with('success', 'Propietario actualizado exitosamente.');
     }
@@ -171,12 +187,21 @@ class PropietarioController extends Controller
             return redirect()->back()->with('error', 'No se puede eliminar este propietario porque tiene una propiedad asignada. Primero debe asignar la propiedad a otro propietario.');
         }
 
-        // Remover el rol propietario del usuario asociado
-        if ($propietario->user) {
-            $propietario->user->removeRole('propietario');
-        }
+        DB::beginTransaction();
+        try {
+            // Remover el rol propietario del usuario asociado
+            if ($propietario->user) {
+                $propietario->user->removeRole('propietario');
+            }
 
-        $propietario->delete();
-        return redirect()->route('propietarios.index')->with('success', 'Propietario eliminado exitosamente.');
+            $propietario->delete();
+
+            DB::commit();
+            return redirect()->route('propietarios.index')->with('success', 'Propietario eliminado exitosamente.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Propietario deletion failed', ['id' => $id, 'error' => $e->getMessage()]);
+            return redirect()->route('propietarios.index')->with('error', 'Error al eliminar el propietario: ' . $e->getMessage());
+        }
     }
 }

@@ -14,15 +14,27 @@ class SyncViewPermissions extends Command
     public function handle()
     {
         $routes = Route::getRoutes();
+        $synced = 0;
+        $errors = 0;
+
         foreach ($routes as $route) {
             $name = $route->getName();
             if ($name) {
-                Permission::firstOrCreate([
-                    'name' => $name,
-                    'guard_name' => 'web',
-                ]);
+                try {
+                    Permission::firstOrCreate([
+                        'name' => $name,
+                        'guard_name' => 'web',
+                    ]);
+                    $synced++;
+                } catch (\Exception $e) {
+                    $errors++;
+                    $this->error("Error sincronizando permiso '{$name}': {$e->getMessage()}");
+                }
             }
         }
-        $this->info('Permisos sincronizados.');
+
+        $this->info("Permisos sincronizados: {$synced} exitosos, {$errors} errores.");
+
+        return $errors > 0 ? self::FAILURE : self::SUCCESS;
     }
 }
