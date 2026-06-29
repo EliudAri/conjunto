@@ -12,7 +12,7 @@
             </h1>
             <p class="text-sm text-gray-500 mt-0.5">Información detallada de la propiedad</p>
         </div>
-        <a href="{{ route('properties.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
+        <a href="{{ route('propiedades.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
             <i class="bi bi-arrow-left"></i>
             Volver
         </a>
@@ -59,7 +59,7 @@
         </div>
 
         <div class="p-4 border-t border-gray-200 flex gap-2 justify-end">
-            <a href="{{ route('properties.edit', $property) }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition-colors">
+            <a href="{{ route('propiedades.edit', $property) }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition-colors">
                 <i class="bi bi-pencil"></i>
                 Editar
             </a>

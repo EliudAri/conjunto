@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'force.password.change' => \App\Http\Middleware\ForcePasswordChange::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+            'redirect.permissions' => \App\Http\Middleware\RedirectBasedOnPermissions::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

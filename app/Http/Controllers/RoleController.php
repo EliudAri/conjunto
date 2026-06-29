@@ -18,7 +18,7 @@ class RoleController extends Controller
     public function create()
     {
         $permissions = Permission::all()->filter(function($perm) {
-            return !preg_match('/^(login|logout|register|password\.|user-profile-information|user-password|two-factor|livewire|sanctum|profile|api-tokens|email|verification|session|terms|privacy)/', $perm->name);
+            return !preg_match('/^(login|logout|register|password\.|user-profile-information|user-password|two-factor|livewire|sanctum|profile|api-tokens|email|verification|session|terms|privacy|default\.|passkey|storage\.)/', $perm->name);
         });
 
         // Group permissions by category
@@ -32,11 +32,22 @@ class RoleController extends Controller
 
     public function store(Request $request)
     {
+        // Verificar token de formulario para prevenir envíos duplicados
+        $formToken = $request->input('form_token');
+        if ($formToken && session()->has('form_token_' . $formToken)) {
+            return redirect()->route('roles.index')->with('info', 'Este formulario ya fue enviado exitosamente. No se realizó ninguna acción adicional.');
+        }
+
         $request->validate([
             'name' => 'required|string|unique:roles,name',
             'permissions' => 'array',
             'permissions.*' => 'exists:permissions,name',
         ]);
+
+        // Marcar token como usado
+        if ($formToken) {
+            session()->put('form_token_' . $formToken, time());
+        }
 
         $role = Role::create(['name' => $request->name, 'guard_name' => 'web']);
         $role->syncPermissions($request->permissions);
@@ -53,7 +64,7 @@ class RoleController extends Controller
     public function edit(Role $role)
     {
         $permissions = Permission::all()->filter(function($perm) {
-            return !preg_match('/^(login|logout|register|password\.|user-profile-information|user-password|two-factor|livewire|sanctum|profile|api-tokens|email|verification|session|terms|privacy)/', $perm->name);
+            return !preg_match('/^(login|logout|register|password\.|user-profile-information|user-password|two-factor|livewire|sanctum|profile|api-tokens|email|verification|session|terms|privacy|default\.|passkey|storage\.)/', $perm->name);
         });
 
         // Group permissions by category
@@ -82,6 +93,12 @@ class RoleController extends Controller
 
     public function destroy($id)
     {
+        // Verificar token de formulario para prevenir envíos duplicados
+        $formToken = request()->input('form_token');
+        if ($formToken && session()->has('form_token_' . $formToken)) {
+            return redirect()->route('roles.index')->with('info', 'Este formulario ya fue enviado exitosamente. No se realizó ninguna acción adicional.');
+        }
+
         try {
             // Check if the role is assigned to any user using the pivot table
             $userCount = DB::table('model_has_roles')
@@ -91,6 +108,11 @@ class RoleController extends Controller
 
             if ($userCount > 0) {
                 return redirect()->route('roles.index')->with('error', 'No se puede eliminar el rol porque está asignado a uno o más usuarios.');
+            }
+
+            // Marcar token como usado
+            if ($formToken) {
+                session()->put('form_token_' . $formToken, time());
             }
 
             // Remove all permissions from the role using the pivot table
@@ -108,7 +130,7 @@ class RoleController extends Controller
 
             return redirect()->route('roles.index')->with('success', 'Rol eliminado exitosamente.');
         } catch (\Exception $e) {
-            return redirect()->route('roles.index')->with('error', 'Error al eliminar el rol: ' . $e->getMessage());
+            return redirect()->route('roles.index')->with('error', 'Error al eliminar el rol. Por favor, intenta nuevamente.');
         }
     }
 }

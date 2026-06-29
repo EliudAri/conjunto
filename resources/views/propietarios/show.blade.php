@@ -93,7 +93,7 @@
                 </div>
             </div>
             <div class="mt-4 pt-4 border-t border-gray-200">
-                <a href="{{ route('properties.show', $propietario->property) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-100 text-indigo-700 text-xs font-medium rounded-lg hover:bg-indigo-200 transition-colors">
+                <a href="{{ route('propiedades.show', $propietario->property) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-100 text-indigo-700 text-xs font-medium rounded-lg hover:bg-indigo-200 transition-colors">
                     <i class="bi bi-eye"></i>
                     Ver detalles de la propiedad
                 </a>

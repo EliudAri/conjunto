@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Observers\PropietarioObserver;
 
 class Propietario extends Model
 {
@@ -25,9 +26,15 @@ class Propietario extends Model
         'property_id' => 'integer',
     ];
 
+    protected static function boot()
+    {
+        parent::boot();
+        static::observe(PropietarioObserver::class);
+    }
+
     public function property(): BelongsTo
     {
-        return $this->belongsTo(Property::class);
+        return $this->belongsTo(Property::class, 'property_id');
     }
 
     public function user()

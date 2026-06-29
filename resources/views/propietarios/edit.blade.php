@@ -74,7 +74,7 @@
                 </label>
                 <select class="w-full px-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none @error('property_id') border-red-500 @enderror" id="property_id" name="property_id" required>
                     <option value="">Seleccionar propiedad...</option>
-                    @foreach($properties as $property)
+                    @foreach($propiedades as $property)
                         <option value="{{ $property->id }}" {{ old('property_id', $propietario->property_id) == $property->id ? 'selected' : '' }}>
                             {{ $property->direccion }}
                         </option>

@@ -10,15 +10,19 @@ class Property extends Model
 {
     use HasFactory;
 
+    protected $table = 'properties';
+
     protected $fillable = [
         'tipo',
         'torre',
         'apartamento',
         'casa_numero',
+        'activo',
     ];
 
     protected $casts = [
         'tipo' => 'string',
+        'activo' => 'boolean',
     ];
 
     public function propietarios(): HasMany

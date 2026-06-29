@@ -3,6 +3,26 @@
 @section('content')
 <div class="min-h-screen bg-gray-50 p-4">
     
+    {{-- Error Alert --}}
+    @if(session('error'))
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="text-sm text-red-800">{{ session('error') }}</div>
+        </div>
+    @endif
+    
+    {{-- Success Alert --}}
+    @if(session('success'))
+        <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="text-sm text-green-800">{{ session('success') }}</div>
+        </div>
+    @endif
+    
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
         <div>
@@ -12,7 +32,7 @@
             </h1>
             <p class="text-sm text-gray-500 mt-0.5">Edita la información de la propiedad</p>
         </div>
-        <a href="{{ route('properties.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
+        <a href="{{ route('propiedades.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
             <i class="bi bi-arrow-left"></i>
             Volver
         </a>
@@ -20,7 +40,7 @@
 
     {{-- Form Card --}}
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm">
-        <form method="POST" action="{{ route('properties.update', $property) }}">
+        <form method="POST" action="{{ route('propiedades.update', $property) }}">
             @csrf
             @method('PUT')
 
@@ -77,7 +97,7 @@
             </div>
 
             <div class="p-4 flex gap-2 justify-end">
-                <a href="{{ route('properties.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
+                <a href="{{ route('propiedades.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
                     <i class="bi bi-x-circle"></i>
                     Cancelar
                 </a>

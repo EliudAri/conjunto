@@ -12,7 +12,7 @@
             </h1>
             <p class="text-sm text-gray-500 mt-0.5">Administra las propiedades del conjunto</p>
         </div>
-        <a href="{{ route('properties.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+        <a href="{{ route('propiedades.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
             <i class="bi bi-plus-lg"></i>
             Nueva Propiedad
         </a>
@@ -26,7 +26,7 @@
             </div>
             <div>
                 <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Total</div>
-                <div class="text-lg font-bold text-gray-900">{{ $properties->count() }}</div>
+                <div class="text-lg font-bold text-gray-900">{{ $propiedades->count() }}</div>
             </div>
         </div>
         <div class="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3 hover:shadow-md transition-shadow">
@@ -35,7 +35,7 @@
             </div>
             <div>
                 <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Torres</div>
-                <div class="text-lg font-bold text-gray-900">{{ $properties->where('tipo', 'torre')->count() }}</div>
+                <div class="text-lg font-bold text-gray-900">{{ $propiedades->where('tipo', 'torre')->count() }}</div>
             </div>
         </div>
         <div class="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3 hover:shadow-md transition-shadow">
@@ -44,26 +44,26 @@
             </div>
             <div>
                 <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Casas</div>
-                <div class="text-lg font-bold text-gray-900">{{ $properties->where('tipo', 'casa')->count() }}</div>
+                <div class="text-lg font-bold text-gray-900">{{ $propiedades->where('tipo', 'casa')->count() }}</div>
             </div>
         </div>
     </div>
 
     {{-- Table Card --}}
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm">
-        @if($properties->count() > 0)
+        @if($propiedades->count() > 0)
             {{-- Search --}}
             <div class="p-3 border-b border-gray-200 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
                 <div class="relative flex-1 max-w-md">
                     <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
                     <input type="text" placeholder="Buscar propiedades..." id="searchProperties" class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
                 </div>
-                <span class="text-xs text-gray-500">{{ $properties->count() }} propiedad(es) encontrada(s)</span>
+                <span class="text-xs text-gray-500">{{ $propiedades->count() }} propiedad(es) encontrada(s)</span>
             </div>
 
             {{-- Table --}}
             <div class="overflow-x-auto">
-                <table class="w-full" id="propertiesTable">
+                <table class="w-full" id="propiedadesTable">
                     <thead>
                         <tr class="bg-gray-50 border-b border-gray-200">
                             <th class="text-left px-4 py-2.5 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
@@ -79,7 +79,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
-                        @foreach($properties as $property)
+                        @foreach($propiedades as $property)
                             <tr class="property-row hover:bg-gray-50 transition-colors" data-property-address="{{ strtolower($property->direccion) }}">
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-3">
@@ -102,16 +102,17 @@
                                 </td>
                                 <td class="px-4 py-3 text-right">
                                     <div class="flex items-center justify-end gap-1">
-                                        <a href="{{ route('properties.show', $property) }}" class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors" title="Ver detalles">
+                                        <a href="{{ route('propiedades.show', $property) }}" class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors" title="Ver detalles">
                                             <i class="bi bi-eye text-sm"></i>
                                         </a>
-                                        <a href="{{ route('properties.edit', $property) }}" class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded transition-colors" title="Editar">
+                                        <a href="{{ route('propiedades.edit', $property) }}" class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded transition-colors" title="Editar">
                                             <i class="bi bi-pencil text-sm"></i>
                                         </a>
-                                        <form action="{{ route('properties.destroy', $property) }}" method="POST" class="inline">
+                                        <form action="{{ route('propiedades.destroy', $property) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="Eliminar" onclick="return confirm('¿Estás seguro de eliminar esta propiedad? Esta acción no se puede deshacer.')">
+                                            <input type="hidden" name="form_token" value="{{ md5(uniqid(rand(), true)) }}">
+                                            <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="Eliminar" onclick="return confirm('¿Está seguro de eliminar esta propiedad? Esta acción no se puede deshacer.')">
                                                 <i class="bi bi-trash text-sm"></i>
                                             </button>
                                         </form>
@@ -130,7 +131,7 @@
                 </div>
                 <h3 class="text-base font-semibold text-gray-900 mb-1">No hay propiedades creadas</h3>
                 <p class="text-sm text-gray-500 mb-4">Comienza creando tu primera propiedad para gestionar el conjunto.</p>
-                <a href="{{ route('properties.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
+                <a href="{{ route('propiedades.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
                     <i class="bi bi-plus-lg"></i>
                     Crear Propiedad
                 </a>

@@ -33,3 +33,20 @@
     });
 </script>
 @endif
+@if(session('info'))
+<script>
+    Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'info',
+        title: {!! json_encode(session('info')) !!},
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer)
+            toast.addEventListener('mouseleave', Swal.resumeTimer)
+        }
+    });
+</script>
+@endif

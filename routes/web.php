@@ -17,9 +17,17 @@ Route::middleware([
     'verified',
     'force.password.change',
 ])->group(function () {
+    Route::get('/redirect-by-permissions', function () {
+        return redirect()->route('dashboard');
+    })->middleware('redirect.permissions')->name('redirect.by.permissions');
+
+    Route::get('/no-permissions', function () {
+        return view('errors.no-permissions');
+    })->name('no-permissions');
+
     Route::get('/dashboard', function () {
         return view('dashboard');
-    })->name('dashboard');
+    })->name('dashboard')->middleware('permission:dashboard');
 
     // Roles routes with specific permissions
     Route::get('roles', [RoleController::class, 'index'])->name('roles.index')->middleware('permission:roles.index');
@@ -32,17 +40,32 @@ Route::middleware([
 
     // Usuarios routes with specific permissions
     Route::get('usuarios', [UserController::class, 'index'])->name('usuarios.index')->middleware('permission:usuarios.index');
+    Route::get('usuarios/create', [UserController::class, 'create'])->name('usuarios.create')->middleware('permission:usuarios.create');
+    Route::post('usuarios', [UserController::class, 'store'])->name('usuarios.store')->middleware('permission:usuarios.store');
+    Route::get('usuarios/{user}', [UserController::class, 'show'])->name('usuarios.show')->middleware('permission:usuarios.show');
     Route::get('usuarios/{user}/edit', [UserController::class, 'edit'])->name('usuarios.edit')->middleware('permission:usuarios.edit');
     Route::put('usuarios/{user}', [UserController::class, 'update'])->name('usuarios.update')->middleware('permission:usuarios.update');
+    Route::delete('usuarios/{id}', [UserController::class, 'destroy'])->name('usuarios.destroy')->middleware('permission:usuarios.destroy');
+    Route::get('usuarios/{user}/assign-property', [UserController::class, 'assignPropertyForm'])->name('usuarios.assign-property')->middleware('permission:usuarios.update');
+    Route::post('usuarios/{user}/assign-property', [UserController::class, 'assignProperty'])->name('usuarios.assign-property.store')->middleware('permission:usuarios.update');
 
-    // Properties routes with specific permissions
-    Route::get('properties', [PropertyController::class, 'index'])->name('properties.index')->middleware('permission:properties.index');
-    Route::get('properties/create', [PropertyController::class, 'create'])->name('properties.create')->middleware('permission:properties.create');
-    Route::post('properties', [PropertyController::class, 'store'])->name('properties.store')->middleware('permission:properties.store');
-    Route::get('properties/{property}', [PropertyController::class, 'show'])->name('properties.show')->middleware('permission:properties.show');
-    Route::get('properties/{property}/edit', [PropertyController::class, 'edit'])->name('properties.edit')->middleware('permission:properties.edit');
-    Route::put('properties/{property}', [PropertyController::class, 'update'])->name('properties.update')->middleware('permission:properties.update');
-    Route::delete('properties/{property}', [PropertyController::class, 'destroy'])->name('properties.destroy')->middleware('permission:properties.destroy');
+    // Payments/Cartera routes with specific permissions
+    Route::get('payments', [\App\Http\Controllers\PaymentController::class, 'index'])->name('payments.index')->middleware('permission:payments.index');
+    Route::get('payments/create', [\App\Http\Controllers\PaymentController::class, 'create'])->name('payments.create')->middleware('permission:payments.create');
+    Route::post('payments', [\App\Http\Controllers\PaymentController::class, 'store'])->name('payments.store')->middleware('permission:payments.store');
+    Route::get('payments/{payment}', [\App\Http\Controllers\PaymentController::class, 'show'])->name('payments.show')->middleware('permission:payments.show');
+    Route::get('payments/{payment}/edit', [\App\Http\Controllers\PaymentController::class, 'edit'])->name('payments.edit')->middleware('permission:payments.edit');
+    Route::put('payments/{payment}', [\App\Http\Controllers\PaymentController::class, 'update'])->name('payments.update')->middleware('permission:payments.update');
+    Route::delete('payments/{id}', [\App\Http\Controllers\PaymentController::class, 'destroy'])->name('payments.destroy')->middleware('permission:payments.destroy');
+
+    // Propiedades routes with specific permissions
+    Route::get('propiedades', [PropertyController::class, 'index'])->name('propiedades.index')->middleware('permission:propiedades.index');
+    Route::get('propiedades/create', [PropertyController::class, 'create'])->name('propiedades.create')->middleware('permission:propiedades.create');
+    Route::post('propiedades', [PropertyController::class, 'store'])->name('propiedades.store')->middleware('permission:propiedades.store');
+    Route::get('propiedades/{property}', [PropertyController::class, 'show'])->name('propiedades.show')->middleware('permission:propiedades.show');
+    Route::get('propiedades/{property}/edit', [PropertyController::class, 'edit'])->name('propiedades.edit')->middleware('permission:propiedades.edit');
+    Route::put('propiedades/{property}', [PropertyController::class, 'update'])->name('propiedades.update')->middleware('permission:propiedades.update');
+    Route::delete('propiedades/{id}', [PropertyController::class, 'destroy'])->name('propiedades.destroy')->middleware('permission:propiedades.destroy');
 
     // Propietarios routes with specific permissions
     Route::get('propietarios', [PropietarioController::class, 'index'])->name('propietarios.index')->middleware('permission:propietarios.index');
@@ -51,7 +74,7 @@ Route::middleware([
     Route::get('propietarios/{propietario}', [PropietarioController::class, 'show'])->name('propietarios.show')->middleware('permission:propietarios.show');
     Route::get('propietarios/{propietario}/edit', [PropietarioController::class, 'edit'])->name('propietarios.edit')->middleware('permission:propietarios.edit');
     Route::put('propietarios/{propietario}', [PropietarioController::class, 'update'])->name('propietarios.update')->middleware('permission:propietarios.update');
-    Route::delete('propietarios/{propietario}', [PropietarioController::class, 'destroy'])->name('propietarios.destroy')->middleware('permission:propietarios.destroy');
+    Route::delete('propietarios/{id}', [PropietarioController::class, 'destroy'])->name('propietarios.destroy')->middleware('permission:propietarios.destroy');
 });
 
 Route::middleware([

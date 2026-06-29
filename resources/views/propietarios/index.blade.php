@@ -102,7 +102,11 @@
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-2">
-                                        <span class="px-2 py-0.5 text-[11px] font-medium {{ $propietario->property->tipo === 'torre' ? 'bg-cyan-100 text-cyan-700' : 'bg-emerald-100 text-emerald-700' }} rounded">{{ $propietario->property->direccion }}</span>
+                                        @if($propietario->property)
+                                            <span class="px-2 py-0.5 text-[11px] font-medium {{ $propietario->property->tipo === 'torre' ? 'bg-cyan-100 text-cyan-700' : 'bg-emerald-100 text-emerald-700' }} rounded">{{ $propietario->property->direccion }}</span>
+                                        @else
+                                            <span class="px-2 py-0.5 text-[11px] font-medium bg-gray-100 text-gray-700 rounded">Sin propiedad asignada</span>
+                                        @endif
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-right">
@@ -116,7 +120,8 @@
                                         <form action="{{ route('propietarios.destroy', $propietario) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="Eliminar" onclick="return confirm('¿Estás seguro de eliminar este propietario? Esta acción no se puede deshacer.')">
+                                            <input type="hidden" name="form_token" value="{{ md5(uniqid(rand(), true)) }}">
+                                            <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="Eliminar" onclick="return confirm('¿Está seguro de eliminar este propietario? Esta acción no se puede deshacer.')">
                                                 <i class="bi bi-trash text-sm"></i>
                                             </button>
                                         </form>

@@ -129,6 +129,7 @@
                                         <form action="{{ route('roles.destroy', $role) }}" method="POST" class="inline">
                                             @csrf
                                             @method('DELETE')
+                                            <input type="hidden" name="form_token" value="{{ md5(uniqid(rand(), true)) }}">
                                             <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="Eliminar" onclick="return confirm('¿Estás seguro de eliminar este rol? Esta acción no se puede deshacer.')">
                                                 <i class="bi bi-trash text-sm"></i>
                                             </button>

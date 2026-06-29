@@ -37,6 +37,7 @@
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm">
         <form method="POST" action="{{ route('propietarios.store') }}">
             @csrf
+            <input type="hidden" name="form_token" value="{{ md5(uniqid(rand(), true)) }}">
 
             {{-- User Information Section --}}
             <div class="p-4 border-b border-gray-200 bg-indigo-50">

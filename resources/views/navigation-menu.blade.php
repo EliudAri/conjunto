@@ -5,24 +5,36 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
+                    <a href="{{ Auth::user()->can('dashboard') ? route('dashboard') : '#' }}">
                         <x-application-mark class="block h-9 w-auto" />
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    @can('dashboard')
                     <x-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
-                    @can('properties.index')
-                    <x-nav-link href="{{ route('properties.index') }}" :active="request()->routeIs('properties.*')">
+                    @endcan
+                    @can('propiedades.index')
+                    <x-nav-link href="{{ route('propiedades.index') }}" :active="request()->routeIs('propiedades.*')">
                         {{ __('Propiedades') }}
                     </x-nav-link>
                     @endcan
                     @can('propietarios.index')
                     <x-nav-link href="{{ route('propietarios.index') }}" :active="request()->routeIs('propietarios.*')">
                         {{ __('Propietarios') }}
+                    </x-nav-link>
+                    @endcan
+                    @can('payments.index')
+                    <x-nav-link href="{{ route('payments.index') }}" :active="request()->routeIs('payments.*')">
+                        {{ __('Cartera') }}
+                    </x-nav-link>
+                    @endcan
+                    @can('usuarios.index')
+                    <x-nav-link href="{{ route('usuarios.index') }}" :active="request()->routeIs('usuarios.*')">
+                        {{ __('Usuarios') }}
                     </x-nav-link>
                     @endcan
                     @can('roles.index')
@@ -154,17 +166,29 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
+            @can('dashboard')
             <x-responsive-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
-            @can('properties.index')
-            <x-responsive-nav-link href="{{ route('properties.index') }}" :active="request()->routeIs('properties.*')">
+            @endcan
+            @can('propiedades.index')
+            <x-responsive-nav-link href="{{ route('propiedades.index') }}" :active="request()->routeIs('propiedades.*')">
                 {{ __('Propiedades') }}
             </x-responsive-nav-link>
             @endcan
             @can('propietarios.index')
             <x-responsive-nav-link href="{{ route('propietarios.index') }}" :active="request()->routeIs('propietarios.*')">
                 {{ __('Propietarios') }}
+            </x-responsive-nav-link>
+            @endcan
+            @can('payments.index')
+            <x-responsive-nav-link href="{{ route('payments.index') }}" :active="request()->routeIs('payments.*')">
+                {{ __('Cartera') }}
+            </x-responsive-nav-link>
+            @endcan
+            @can('usuarios.index')
+            <x-responsive-nav-link href="{{ route('usuarios.index') }}" :active="request()->routeIs('usuarios.*')">
+                {{ __('Usuarios') }}
             </x-responsive-nav-link>
             @endcan
             @can('roles.index')

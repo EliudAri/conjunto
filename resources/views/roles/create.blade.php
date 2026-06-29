@@ -22,6 +22,7 @@
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm">
         <form method="POST" action="{{ route('roles.store') }}">
             @csrf
+            <input type="hidden" name="form_token" value="{{ md5(uniqid(rand(), true)) }}">
 
             <div class="p-4 border-b border-gray-200">
                 <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">

@@ -26,7 +26,11 @@ class PropietarioController extends Controller
 
     public function store(Request $request)
     {
-        \Log::info('Propietario store attempt', ['request' => $request->all()]);
+        // Verificar token de formulario para prevenir envíos duplicados
+        $formToken = $request->input('form_token');
+        if ($formToken && session()->has('form_token_' . $formToken)) {
+            return redirect()->route('propietarios.index')->with('info', 'Este formulario ya fue enviado exitosamente. No se realizó ninguna acción adicional.');
+        }
 
         $validator = \Validator::make($request->all(), [
             // User fields
@@ -44,10 +48,14 @@ class PropietarioController extends Controller
         ]);
 
         if ($validator->fails()) {
-            \Log::error('Validation failed', ['errors' => $validator->errors()->toArray()]);
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
+        }
+
+        // Marcar token como usado
+        if ($formToken) {
+            session()->put('form_token_' . $formToken, time());
         }
 
         DB::beginTransaction();
@@ -63,31 +71,30 @@ class PropietarioController extends Controller
                 'password_reset_required' => true,
             ]);
 
-            \Log::info('User created', ['user_id' => $user->id]);
-
             // Assign 'propietario' role to the user
             $user->assignRole('propietario');
-
-            \Log::info('Role assigned');
 
             // Send password email
             try {
                 Mail::to($user->email)->send(new SendPasswordEmail($password, $user->name));
-                \Log::info('Email sent successfully');
             } catch (\Exception $e) {
-                \Log::error('Email sending failed', ['error' => $e->getMessage()]);
                 // Continue even if email fails
             }
 
             // Create Property
-            $property = Property::create([
-                'tipo' => $request->tipo,
-                'torre' => $request->tipo === 'torre' ? $request->torre : null,
-                'apartamento' => $request->tipo === 'torre' ? $request->apartamento : null,
-                'casa_numero' => $request->tipo === 'casa' ? $request->casa_numero : null,
-            ]);
-
-            \Log::info('Property created', ['property_id' => $property->id]);
+            try {
+                $property = Property::create([
+                    'tipo' => $request->tipo,
+                    'torre' => $request->tipo === 'torre' ? $request->torre : null,
+                    'apartamento' => $request->tipo === 'torre' ? $request->apartamento : null,
+                    'casa_numero' => $request->tipo === 'casa' ? $request->casa_numero : null,
+                ]);
+            } catch (\Illuminate\Database\QueryException $e) {
+                DB::rollBack();
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', 'Esta propiedad ya está registrada en el sistema.');
+            }
 
             // Create Propietario
             $propietario = Propietario::create([
@@ -99,16 +106,11 @@ class PropietarioController extends Controller
                 'property_id' => $property->id,
             ]);
 
-            \Log::info('Propietario created', ['propietario_id' => $propietario->id]);
-
             DB::commit();
-
-            \Log::info('Transaction committed successfully');
 
             return redirect()->route('propietarios.index')->with('success', 'Propietario creado exitosamente. Se ha enviado un correo con la contraseña al usuario.');
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Propietario creation failed', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
             return redirect()->back()->with('error', 'Error al crear el propietario: ' . $e->getMessage())->withInput();
         }
     }
@@ -121,11 +123,11 @@ class PropietarioController extends Controller
 
     public function edit(Propietario $propietario)
     {
-        $properties = Property::whereDoesntHave('propietarios')
+        $propiedades = Property::whereDoesntHave('propietarios')
             ->orWhere('id', $propietario->property_id)
             ->get();
         $propietario->load('property');
-        return view('propietarios.edit', compact('propietario', 'properties'));
+        return view('propietarios.edit', compact('propietario', 'propiedades'));
     }
 
     public function update(Request $request, Propietario $propietario)
@@ -145,8 +147,35 @@ class PropietarioController extends Controller
         return redirect()->route('propietarios.index')->with('success', 'Propietario actualizado exitosamente.');
     }
 
-    public function destroy(Propietario $propietario)
+    public function destroy($id)
     {
+        // Verificar token de formulario para prevenir envíos duplicados
+        $formToken = request()->input('form_token');
+        if ($formToken && session()->has('form_token_' . $formToken)) {
+            return redirect()->route('propietarios.index')->with('info', 'Este formulario ya fue enviado exitosamente. No se realizó ninguna acción adicional.');
+        }
+
+        // Marcar token como usado ANTES de procesar
+        if ($formToken) {
+            session()->put('form_token_' . $formToken, time());
+        }
+
+        // Intentar encontrar el propietario
+        $propietario = Propietario::find($id);
+        if (!$propietario) {
+            return redirect()->route('propietarios.index')->with('info', 'Este propietario ya fue eliminado anteriormente.');
+        }
+
+        // Verificar si el propietario tiene propiedades asignadas
+        if ($propietario->property_id) {
+            return redirect()->back()->with('error', 'No se puede eliminar este propietario porque tiene una propiedad asignada. Primero debe asignar la propiedad a otro propietario.');
+        }
+
+        // Remover el rol propietario del usuario asociado
+        if ($propietario->user) {
+            $propietario->user->removeRole('propietario');
+        }
+
         $propietario->delete();
         return redirect()->route('propietarios.index')->with('success', 'Propietario eliminado exitosamente.');
     }
