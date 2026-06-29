@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PropertyRequest;
 use App\Models\Property;
-use Illuminate\Http\Request;
 
 class PropertyController extends Controller
 {
@@ -18,20 +18,13 @@ class PropertyController extends Controller
         return view('propiedades.create');
     }
 
-    public function store(Request $request)
+    public function store(PropertyRequest $request)
     {
         // Verificar token de formulario para prevenir envíos duplicados
         $formToken = $request->input('form_token');
         if ($formToken && session()->has('form_token_' . $formToken)) {
             return redirect()->route('propiedades.index')->with('info', 'Este formulario ya fue enviado exitosamente. No se realizó ninguna acción adicional.');
         }
-
-        $request->validate([
-            'tipo' => 'required|in:torre,casa',
-            'torre' => 'required_if:tipo,torre|nullable|string|max:50',
-            'apartamento' => 'required_if:tipo,torre|nullable|string|max:50',
-            'casa_numero' => 'required_if:tipo,casa|nullable|string|max:50',
-        ]);
 
         // Marcar token como usado
         if ($formToken) {
@@ -44,7 +37,7 @@ class PropertyController extends Controller
                 ->where('torre', $request->torre)
                 ->where('apartamento', $request->apartamento)
                 ->first();
-            
+
             if ($existing) {
                 return redirect()->back()
                     ->withInput()
@@ -54,7 +47,7 @@ class PropertyController extends Controller
             $existing = Property::where('tipo', 'casa')
                 ->where('casa_numero', $request->casa_numero)
                 ->first();
-            
+
             if ($existing) {
                 return redirect()->back()
                     ->withInput()
@@ -63,9 +56,9 @@ class PropertyController extends Controller
         }
 
         try {
-            Property::create($request->all());
+            Property::create($request->validated());
         } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->getCode() == 23000) { // Duplicate entry error
+            if ($e->getCode() == 23000) {
                 return redirect()->back()
                     ->withInput()
                     ->with('error', 'Esta propiedad ya está registrada en el sistema.');
@@ -89,15 +82,8 @@ class PropertyController extends Controller
         return view('propiedades.edit', compact('property'));
     }
 
-    public function update(Request $request, Property $property)
+    public function update(PropertyRequest $request, Property $property)
     {
-        $request->validate([
-            'tipo' => 'required|in:torre,casa',
-            'torre' => 'required_if:tipo,torre|nullable|string|max:50',
-            'apartamento' => 'required_if:tipo,torre|nullable|string|max:50',
-            'casa_numero' => 'required_if:tipo,casa|nullable|string|max:50',
-        ]);
-
         // Verificar si ya existe una propiedad con los mismos datos (excluyendo la actual)
         if ($request->tipo == 'torre') {
             $existing = Property::where('tipo', 'torre')
@@ -105,7 +91,7 @@ class PropertyController extends Controller
                 ->where('apartamento', $request->apartamento)
                 ->where('id', '!=', $property->id)
                 ->first();
-            
+
             if ($existing) {
                 return redirect()->back()
                     ->withInput()
@@ -116,7 +102,7 @@ class PropertyController extends Controller
                 ->where('casa_numero', $request->casa_numero)
                 ->where('id', '!=', $property->id)
                 ->first();
-            
+
             if ($existing) {
                 return redirect()->back()
                     ->withInput()
@@ -125,9 +111,9 @@ class PropertyController extends Controller
         }
 
         try {
-            $property->update($request->all());
+            $property->update($request->validated());
         } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->getCode() == 23000) { // Duplicate entry error
+            if ($e->getCode() == 23000) {
                 return redirect()->back()
                     ->withInput()
                     ->with('error', 'Esta propiedad ya está registrada en el sistema.');
@@ -166,7 +152,7 @@ class PropertyController extends Controller
                 $user->removeRole('propietario');
             }
         }
-        
+
         $property->delete();
         return redirect()->route('propiedades.index')->with('success', 'Propiedad eliminada exitosamente.');
     }

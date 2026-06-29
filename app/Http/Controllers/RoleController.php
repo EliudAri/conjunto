@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\FiltersPermissions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 
 class RoleController extends Controller
 {
+    use FiltersPermissions;
+
     public function index()
     {
         $roles = Role::with('permissions')->get();
@@ -17,15 +19,7 @@ class RoleController extends Controller
 
     public function create()
     {
-        $permissions = Permission::all()->filter(function($perm) {
-            return !preg_match('/^(login|logout|register|password\.|user-profile-information|user-password|two-factor|livewire|sanctum|profile|api-tokens|email|verification|session|terms|privacy|default\.|passkey|storage\.)/', $perm->name);
-        });
-
-        // Group permissions by category
-        $groupedPermissions = $permissions->groupBy(function($permission) {
-            $parts = explode('.', $permission->name);
-            return $parts[0]; // First part is the category
-        })->sortKeys();
+        [$permissions, $groupedPermissions] = $this->getFilteredGroupedPermissions();
 
         return view('roles.create', compact('permissions', 'groupedPermissions'));
     }
@@ -63,15 +57,7 @@ class RoleController extends Controller
 
     public function edit(Role $role)
     {
-        $permissions = Permission::all()->filter(function($perm) {
-            return !preg_match('/^(login|logout|register|password\.|user-profile-information|user-password|two-factor|livewire|sanctum|profile|api-tokens|email|verification|session|terms|privacy|default\.|passkey|storage\.)/', $perm->name);
-        });
-
-        // Group permissions by category
-        $groupedPermissions = $permissions->groupBy(function($permission) {
-            $parts = explode('.', $permission->name);
-            return $parts[0]; // First part is the category
-        })->sortKeys();
+        [$permissions, $groupedPermissions] = $this->getFilteredGroupedPermissions();
 
         $role->load('permissions');
         return view('roles.edit', compact('role', 'permissions', 'groupedPermissions'));
@@ -130,7 +116,7 @@ class RoleController extends Controller
 
             return redirect()->route('roles.index')->with('success', 'Rol eliminado exitosamente.');
         } catch (\Exception $e) {
-            return redirect()->route('roles.index')->with('error', 'Error al eliminar el rol. Por favor, intenta nuevamente.');
+            return redirect()->route('roles.index')->with('error', 'Error al eliminar el rol: ' . $e->getMessage());
         }
     }
 }

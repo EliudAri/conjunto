@@ -2,64 +2,28 @@
 
 @section('content')
 <div class="min-h-screen bg-gray-50 p-4">
-    
-    {{-- Header --}}
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-        <div>
-            <h1 class="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <i class="bi bi-people text-indigo-600"></i>
-                Gestión de Propietarios
-            </h1>
-            <p class="text-sm text-gray-500 mt-0.5">Administra los propietarios del conjunto</p>
-        </div>
-        <a href="{{ route('propietarios.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
-            <i class="bi bi-plus-lg"></i>
-            Nuevo Propietario
-        </a>
-    </div>
+
+    <x-flash-messages />
+
+    <x-page-header
+        title="Gestión de Propietarios"
+        subtitle="Administra los propietarios del conjunto"
+        icon="bi-people"
+        :actionRoute="route('propietarios.create')"
+        actionLabel="Nuevo Propietario"
+    />
 
     {{-- Stats --}}
     <div class="grid grid-cols-3 gap-3 mb-4">
-        <div class="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3 hover:shadow-md transition-shadow">
-            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600">
-                <i class="bi bi-people"></i>
-            </div>
-            <div>
-                <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Total</div>
-                <div class="text-lg font-bold text-gray-900">{{ $propietarios->count() }}</div>
-            </div>
-        </div>
-        <div class="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3 hover:shadow-md transition-shadow">
-            <div class="w-10 h-10 rounded-full bg-cyan-100 flex items-center justify-center text-cyan-600">
-                <i class="bi bi-building"></i>
-            </div>
-            <div>
-                <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Torres</div>
-                <div class="text-lg font-bold text-gray-900">{{ $propietarios->where('property.tipo', 'torre')->count() }}</div>
-            </div>
-        </div>
-        <div class="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3 hover:shadow-md transition-shadow">
-            <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
-                <i class="bi bi-house"></i>
-            </div>
-            <div>
-                <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Casas</div>
-                <div class="text-lg font-bold text-gray-900">{{ $propietarios->where('property.tipo', 'casa')->count() }}</div>
-            </div>
-        </div>
+        <x-stat-card icon="bi-people" label="Total" :value="$propietarios->count()" color="indigo" />
+        <x-stat-card icon="bi-building" label="Torres" :value="$propietarios->where('property.tipo', 'torre')->count()" color="cyan" />
+        <x-stat-card icon="bi-house" label="Casas" :value="$propietarios->where('property.tipo', 'casa')->count()" color="emerald" />
     </div>
 
     {{-- Table Card --}}
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm">
         @if($propietarios->count() > 0)
-            {{-- Search --}}
-            <div class="p-3 border-b border-gray-200 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
-                <div class="relative flex-1 max-w-md">
-                    <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-                    <input type="text" placeholder="Buscar propietarios..." id="searchPropietarios" class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
-                </div>
-                <span class="text-xs text-gray-500">{{ $propietarios->count() }} propietario(s) encontrado(s)</span>
-            </div>
+            <x-table-search placeholder="Buscar propietarios..." id="searchPropietarios" :count="$propietarios->count()" countLabel="propietario(s) encontrado(s)" />
 
             {{-- Table --}}
             <div class="overflow-x-auto">
@@ -110,22 +74,12 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    <div class="flex items-center justify-end gap-1">
-                                        <a href="{{ route('propietarios.show', $propietario) }}" class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors" title="Ver detalles">
-                                            <i class="bi bi-eye text-sm"></i>
-                                        </a>
-                                        <a href="{{ route('propietarios.edit', $propietario) }}" class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded transition-colors" title="Editar">
-                                            <i class="bi bi-pencil text-sm"></i>
-                                        </a>
-                                        <form action="{{ route('propietarios.destroy', $propietario) }}" method="POST" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <input type="hidden" name="form_token" value="{{ md5(uniqid(rand(), true)) }}">
-                                            <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="Eliminar" onclick="return confirm('¿Está seguro de eliminar este propietario? Esta acción no se puede deshacer.')">
-                                                <i class="bi bi-trash text-sm"></i>
-                                            </button>
-                                        </form>
-                                    </div>
+                                    <x-table-actions
+                                        :showRoute="route('propietarios.show', $propietario)"
+                                        :editRoute="route('propietarios.edit', $propietario)"
+                                        :deleteRoute="route('propietarios.destroy', $propietario)"
+                                        deleteConfirmMessage="¿Está seguro de eliminar este propietario? Esta acción no se puede deshacer."
+                                    />
                                 </td>
                             </tr>
                         @endforeach
@@ -133,36 +87,19 @@
                 </table>
             </div>
         @else
-            {{-- Empty State --}}
-            <div class="text-center py-12 px-4">
-                <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 text-2xl mx-auto mb-3">
-                    <i class="bi bi-people-slash"></i>
-                </div>
-                <h3 class="text-base font-semibold text-gray-900 mb-1">No hay propietarios registrados</h3>
-                <p class="text-sm text-gray-500 mb-4">Comienza registrando tu primer propietario para gestionar el conjunto.</p>
-                <a href="{{ route('propietarios.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
-                    <i class="bi bi-plus-lg"></i>
-                    Crear Propietario
-                </a>
-            </div>
+            <x-empty-state
+                icon="bi-people-slash"
+                title="No hay propietarios registrados"
+                description="Comienza registrando tu primer propietario para gestionar el conjunto."
+                :actionRoute="route('propietarios.create')"
+                actionLabel="Crear Propietario"
+            />
         @endif
     </div>
 </div>
 
+<script src="{{ asset('js/table-search.js') }}"></script>
 <script>
-    document.getElementById('searchPropietarios').addEventListener('keyup', function() {
-        const searchValue = this.value.toLowerCase();
-        const rows = document.querySelectorAll('.propietario-row');
-        
-        rows.forEach(row => {
-            const propietarioName = row.getAttribute('data-propietario-name');
-            const propietarioEmail = row.getAttribute('data-propietario-email');
-            if (propietarioName.includes(searchValue) || propietarioEmail.includes(searchValue)) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        });
-    });
+    initTableSearch('searchPropietarios', '.propietario-row', ['data-propietario-name', 'data-propietario-email']);
 </script>
 @endsection

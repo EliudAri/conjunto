@@ -2,21 +2,13 @@
 
 @section('content')
 <div class="min-h-screen bg-gray-50 p-4">
-    
-    {{-- Header --}}
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-        <div>
-            <h1 class="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <i class="bi bi-building text-indigo-600"></i>
-                Detalles de Propiedad
-            </h1>
-            <p class="text-sm text-gray-500 mt-0.5">Información detallada de la propiedad</p>
-        </div>
-        <a href="{{ route('propiedades.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
-            <i class="bi bi-arrow-left"></i>
-            Volver
-        </a>
-    </div>
+
+    <x-page-header
+        title="Detalles de Propiedad"
+        subtitle="Información detallada de la propiedad"
+        icon="bi-building"
+        :backRoute="route('propiedades.index')"
+    />
 
     {{-- Details Card --}}
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm mb-4">
@@ -31,7 +23,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             @if($property->tipo === 'torre')
                 <div class="bg-gray-50 rounded-lg p-3">
@@ -78,7 +70,7 @@
                 Agregar Propietario
             </a>
         </div>
-        
+
         @if($property->propietarios->count() > 0)
             <div class="divide-y divide-gray-200">
                 @foreach($property->propietarios as $propietario)

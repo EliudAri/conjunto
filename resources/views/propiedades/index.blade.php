@@ -2,64 +2,28 @@
 
 @section('content')
 <div class="min-h-screen bg-gray-50 p-4">
-    
-    {{-- Header --}}
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-        <div>
-            <h1 class="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <i class="bi bi-building text-indigo-600"></i>
-                Gestión de Propiedades
-            </h1>
-            <p class="text-sm text-gray-500 mt-0.5">Administra las propiedades del conjunto</p>
-        </div>
-        <a href="{{ route('propiedades.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
-            <i class="bi bi-plus-lg"></i>
-            Nueva Propiedad
-        </a>
-    </div>
+
+    <x-flash-messages />
+
+    <x-page-header
+        title="Gestión de Propiedades"
+        subtitle="Administra las propiedades del conjunto"
+        icon="bi-building"
+        :actionRoute="route('propiedades.create')"
+        actionLabel="Nueva Propiedad"
+    />
 
     {{-- Stats --}}
     <div class="grid grid-cols-3 gap-3 mb-4">
-        <div class="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3 hover:shadow-md transition-shadow">
-            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600">
-                <i class="bi bi-building"></i>
-            </div>
-            <div>
-                <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Total</div>
-                <div class="text-lg font-bold text-gray-900">{{ $propiedades->count() }}</div>
-            </div>
-        </div>
-        <div class="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3 hover:shadow-md transition-shadow">
-            <div class="w-10 h-10 rounded-full bg-cyan-100 flex items-center justify-center text-cyan-600">
-                <i class="bi bi-building-exclamation"></i>
-            </div>
-            <div>
-                <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Torres</div>
-                <div class="text-lg font-bold text-gray-900">{{ $propiedades->where('tipo', 'torre')->count() }}</div>
-            </div>
-        </div>
-        <div class="bg-white rounded-lg border border-gray-200 p-3 flex items-center gap-3 hover:shadow-md transition-shadow">
-            <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
-                <i class="bi bi-house"></i>
-            </div>
-            <div>
-                <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Casas</div>
-                <div class="text-lg font-bold text-gray-900">{{ $propiedades->where('tipo', 'casa')->count() }}</div>
-            </div>
-        </div>
+        <x-stat-card icon="bi-building" label="Total" :value="$propiedades->count()" color="indigo" />
+        <x-stat-card icon="bi-building-exclamation" label="Torres" :value="$propiedades->where('tipo', 'torre')->count()" color="cyan" />
+        <x-stat-card icon="bi-house" label="Casas" :value="$propiedades->where('tipo', 'casa')->count()" color="emerald" />
     </div>
 
     {{-- Table Card --}}
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm">
         @if($propiedades->count() > 0)
-            {{-- Search --}}
-            <div class="p-3 border-b border-gray-200 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
-                <div class="relative flex-1 max-w-md">
-                    <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-                    <input type="text" placeholder="Buscar propiedades..." id="searchProperties" class="w-full pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
-                </div>
-                <span class="text-xs text-gray-500">{{ $propiedades->count() }} propiedad(es) encontrada(s)</span>
-            </div>
+            <x-table-search placeholder="Buscar propiedades..." id="searchProperties" :count="$propiedades->count()" countLabel="propiedad(es) encontrada(s)" />
 
             {{-- Table --}}
             <div class="overflow-x-auto">
@@ -101,22 +65,12 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-right">
-                                    <div class="flex items-center justify-end gap-1">
-                                        <a href="{{ route('propiedades.show', $property) }}" class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors" title="Ver detalles">
-                                            <i class="bi bi-eye text-sm"></i>
-                                        </a>
-                                        <a href="{{ route('propiedades.edit', $property) }}" class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded transition-colors" title="Editar">
-                                            <i class="bi bi-pencil text-sm"></i>
-                                        </a>
-                                        <form action="{{ route('propiedades.destroy', $property) }}" method="POST" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <input type="hidden" name="form_token" value="{{ md5(uniqid(rand(), true)) }}">
-                                            <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors" title="Eliminar" onclick="return confirm('¿Está seguro de eliminar esta propiedad? Esta acción no se puede deshacer.')">
-                                                <i class="bi bi-trash text-sm"></i>
-                                            </button>
-                                        </form>
-                                    </div>
+                                    <x-table-actions
+                                        :showRoute="route('propiedades.show', $property)"
+                                        :editRoute="route('propiedades.edit', $property)"
+                                        :deleteRoute="route('propiedades.destroy', $property)"
+                                        deleteConfirmMessage="¿Está seguro de eliminar esta propiedad? Esta acción no se puede deshacer."
+                                    />
                                 </td>
                             </tr>
                         @endforeach
@@ -124,35 +78,19 @@
                 </table>
             </div>
         @else
-            {{-- Empty State --}}
-            <div class="text-center py-12 px-4">
-                <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 text-2xl mx-auto mb-3">
-                    <i class="bi bi-building-slash"></i>
-                </div>
-                <h3 class="text-base font-semibold text-gray-900 mb-1">No hay propiedades creadas</h3>
-                <p class="text-sm text-gray-500 mb-4">Comienza creando tu primera propiedad para gestionar el conjunto.</p>
-                <a href="{{ route('propiedades.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors">
-                    <i class="bi bi-plus-lg"></i>
-                    Crear Propiedad
-                </a>
-            </div>
+            <x-empty-state
+                icon="bi-building-slash"
+                title="No hay propiedades creadas"
+                description="Comienza creando tu primera propiedad para gestionar el conjunto."
+                :actionRoute="route('propiedades.create')"
+                actionLabel="Crear Propiedad"
+            />
         @endif
     </div>
 </div>
 
+<script src="{{ asset('js/table-search.js') }}"></script>
 <script>
-    document.getElementById('searchProperties').addEventListener('keyup', function() {
-        const searchValue = this.value.toLowerCase();
-        const rows = document.querySelectorAll('.property-row');
-        
-        rows.forEach(row => {
-            const propertyAddress = row.getAttribute('data-property-address');
-            if (propertyAddress.includes(searchValue)) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        });
-    });
+    initTableSearch('searchProperties', '.property-row', ['data-property-address']);
 </script>
 @endsection
